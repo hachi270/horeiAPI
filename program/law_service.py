@@ -22,6 +22,13 @@ class LawResponse(BaseModel):
 # ------------------------------
 # 実装メソッド
 # ------------------------------
+
+@router.get("/wake")
+async def wake():
+    return {"status": "awake"}
+
+
+
 @router.get("/by-promulgation-date", response_model=LawResponse,include_in_schema=False)
 def getLawNameByIssueDate(
     promulgation_date: str = Query(

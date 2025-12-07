@@ -21,49 +21,52 @@
 <div class="container">
     <h2 class="mb-4">法令検索ツール</h2>
 
-    <!-- 入力エリア -->
-    <div class="card p-4 mb-4">
-        <div class="row g-3">
-            <div class="col-md-4">
-                <label class="form-label">法令名</label>
-                <input type="text" id="lawTitle" class="form-control" placeholder="例：民法">
+    <div id="loading">API を起動中です…（10〜30秒ほど）</div>
+    <div id="app" style="display:none;">
+        <!-- 入力エリア -->
+        <div class="card p-4 mb-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">法令名</label>
+                    <input type="text" id="lawTitle" class="form-control" placeholder="例：民法">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">キーワード</label>
+                    <input type="text" id="keyword" class="form-control" placeholder="例：相続">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">条数</label>
+                    <input type="text" id="article" class="form-control" placeholder="例：882">
+                </div>
             </div>
-            <div class="col-md-4">
-                <label class="form-label">キーワード</label>
-                <input type="text" id="keyword" class="form-control" placeholder="例：相続">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">条数</label>
-                <input type="text" id="article" class="form-control" placeholder="例：882">
+
+            <div class="mt-3 text-end">
+                <button id="searchBtn" class="btn btn-primary">検索</button>
             </div>
         </div>
 
-        <div class="mt-3 text-end">
-            <button id="searchBtn" class="btn btn-primary">検索</button>
+        <!-- ■ 法令名・法令番号 表示欄（検索後にセットされる） -->
+        <div id="lawInfo" class="alert alert-secondary d-none">
+            <strong>法令名:</strong> <span id="lawInfoTitle"></span><br>
+            <strong>法令番号:</strong> <span id="lawInfoNumber"></span>
         </div>
-    </div>
 
-    <!-- ■ 法令名・法令番号 表示欄（検索後にセットされる） -->
-    <div id="lawInfo" class="alert alert-secondary d-none">
-        <strong>法令名:</strong> <span id="lawInfoTitle"></span><br>
-        <strong>法令番号:</strong> <span id="lawInfoNumber"></span>
+        <!-- 表示エリア -->
+        <table id="resultTable" class="table table-bordered table-hover mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th class="col-small">部</th>
+                    <th class="col-medium">題</th>
+                    <th class="col-small">条</th>
+                    <th class="col-small">項</th>
+                    <th class="col-small">号</th>
+                    <th class="col-small">...</th>
+                    <th>本文（先頭）</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     </div>
-
-    <!-- 表示エリア -->
-    <table id="resultTable" class="table table-bordered table-hover mt-3">
-        <thead class="table-light">
-            <tr>
-                <th class="col-small">部</th>
-                <th class="col-medium">題</th>
-                <th class="col-small">条</th>
-                <th class="col-small">項</th>
-                <th class="col-small">号</th>
-                <th class="col-small">...</th>
-                <th>本文（先頭）</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
 </div>
 
 
@@ -89,9 +92,10 @@
 // -----------------------------------------------------
 // 定数
 // -----------------------------------------------------
-// const BASE_URL = "http://127.0.0.1:8000";//ローカル用
-const BASE_URL = "https://horeiapi.onrender.com";//本番環境用
+const BASE_URL = "http://127.0.0.1:8000";//ローカル用
+// const BASE_URL = "https://horeiapi.onrender.com";//本番環境用
 const API_GET_LAW_NUM = BASE_URL + "/laws/by-title";
+const API_GET_LAW_WAKE = BASE_URL + "/laws/wake";
 const API_GET_LAW_BODY = BASE_URL + "/law_data/format_article_text";
 
 
@@ -264,6 +268,24 @@ function toIroha(num) {
     return map[num] ?? "";
 }
 
+async function waitForAPI() {
+    while (true) {
+        try {
+            const res = await fetch(`${API_GET_LAW_WAKE}`);
+            if (res.ok) {
+                // 起動完了
+                document.getElementById("loading").style.display = "none";
+                document.getElementById("app").style.display = "block";
+                break;
+            }
+        } catch (e) {
+            // 起動中はここに来る
+        }
+        await new Promise(r => setTimeout(r, 2000)); // 2秒待って再試行
+    }
+}
+
+waitForAPI();
 
 </script>
 
